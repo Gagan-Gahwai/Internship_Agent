@@ -59,18 +59,49 @@ def _extract_jobs(payload: dict[str, Any]) -> list[dict[str, Any]]:
     log.warning("unexpected response shape: data is %s", type(data).__name__)
     return []
 
-def search_internships(
-    designation: str, location: str = "India", page: int = 1
-) -> list[dict[str, Any]]:
-    params = {
-        "query": f"{designation} internship in {location}",
-        "page": page,
-        "num_pages": 1,
-        "country": "in",
-        "date_posted": "month",
-        "employment_types": "INTERN",
-    }
-    key = make_key("jsearch", **params)
-    payload = cached_call(key, lambda: _fetch(params))
+def get_next_cursor(payload):
+    data = payload.get("data")
+    if isinstance(data, dict):
+        return data.get("cursor")
+    return None
 
-    return _extract_jobs(payload)
+
+def search_internships(designation, location="India", max_pages=None):
+    if max_pages is None:
+        max_pages = get_settings().max_pages
+
+    all_jobs = []
+    cursor = None
+
+    for page_number in range(1, max_pages + 1):
+        params = {
+            "query": designation + " internship in " + location,
+            "num_pages": 1,
+            "country": "in",
+            "date_posted": "month",
+            "employment_types": "INTERN",
+        }
+        if cursor is None:
+            params["page"] = 1
+        else:
+            params["cursor"] = cursor
+
+        key = make_key("jsearch", **params)
+
+        try:
+            payload = cached_call(key, lambda: _fetch(params))
+        except httpx.HTTPError:
+            if page_number == 1:
+                raise
+            log.warning("page %d failed, keeping the jobs we already have", page_number)
+            break
+
+        page_jobs = _extract_jobs(payload)
+        all_jobs.extend(page_jobs)
+        log.info("page %d: %d jobs", page_number, len(page_jobs))
+
+        cursor = get_next_cursor(payload)
+        if not cursor or not page_jobs:
+            break
+
+    return all_jobs
