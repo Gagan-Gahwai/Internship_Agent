@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     max_description_chars: int = 3500
     extraction_cache_ttl_seconds: int = 7 * 24 * 60 * 60  # 7 days
 
+    output_filename: str = "internships.xlsx"
+
+
 
 @lru_cache
 def get_settings() -> Settings:

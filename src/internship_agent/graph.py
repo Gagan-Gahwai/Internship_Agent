@@ -9,6 +9,8 @@ from internship_agent.nodes.enrich import enrich_node
 from internship_agent.nodes.screen import screen_node
 from internship_agent.nodes.search import search_node
 from internship_agent.state import AgentState
+from internship_agent.nodes.save import save_node
+
 
 
 def route_after_search(state: AgentState) -> str:
@@ -26,6 +28,8 @@ def build_graph():
     builder.add_node("enrich", enrich_node)
     builder.add_node("screen", screen_node)
     builder.add_node("dedupe", dedupe_node)
+    builder.add_node("save", save_node)
+
 
     builder.add_edge(START, "search")
     builder.add_conditional_edges(
@@ -33,5 +37,6 @@ def build_graph():
     )
     builder.add_edge("enrich", "screen")
     builder.add_edge("screen", "dedupe")
-    builder.add_edge("dedupe", END)
+    builder.add_edge("dedupe", "save")
+    builder.add_edge("save", END)
     return builder.compile(checkpointer=checkpointer)
