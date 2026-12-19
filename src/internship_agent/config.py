@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     # JSearch (RapidAPI)
     rapidapi_key: SecretStr = SecretStr("")
     request_timeout_seconds: float = 20.0
-
+    max_pages: int = 3  # pages per search. Each page costs 1 API request
     # Cache
     cache_dir: Path = Path(".cache")
     cache_ttl_seconds: int = 6 * 60 * 60  # 6 hours
