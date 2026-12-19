@@ -4,9 +4,11 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 
 from internship_agent.config import get_settings
+from internship_agent.nodes.dedupe import dedupe_node
 from internship_agent.nodes.enrich import enrich_node
+from internship_agent.nodes.screen import screen_node
 from internship_agent.nodes.search import search_node
-from state import AgentState
+from internship_agent.state import AgentState
 
 
 def route_after_search(state: AgentState) -> str:
@@ -22,9 +24,14 @@ def build_graph():
     builder = StateGraph(AgentState)
     builder.add_node("search", search_node)
     builder.add_node("enrich", enrich_node)
+    builder.add_node("screen", screen_node)
+    builder.add_node("dedupe", dedupe_node)
+
     builder.add_edge(START, "search")
     builder.add_conditional_edges(
         "search", route_after_search, {"enrich": "enrich", "end": END}
     )
-    builder.add_edge("enrich", END)
+    builder.add_edge("enrich", "screen")
+    builder.add_edge("screen", "dedupe")
+    builder.add_edge("dedupe", END)
     return builder.compile(checkpointer=checkpointer)

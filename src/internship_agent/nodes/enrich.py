@@ -5,7 +5,7 @@ from internship_agent.guardrails import verify_extraction
 from internship_agent.nodes.rules import rules_extract
 from internship_agent.normalize import normalize
 from internship_agent.schemas import Internship
-from state import AgentState
+from internship_agent.state import AgentState
 
 log = logging.getLogger(__name__)
 

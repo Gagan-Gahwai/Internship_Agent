@@ -56,7 +56,7 @@ SKIP_PAY_LINE = re.compile(
     re.I,
 )
 UNPAID_RE = re.compile("|".join(re.escape(w) for w in UNPAID_WORDS), re.I)
-_NUM = r"\d[\d,]*(?:\.\d+)?(?:\s?(?:k|l|lpa|lakhs?|lacs?)\b)?"
+_NUM = r"\d+(?:,\d+)*(?:\.\d+)?(?:\s?(?:k|l|lpa|lakhs?|lacs?)\b)?"
 _CUR = r"(?:₹|\b(?:rs\.?|inr))\s*"
 AMOUNT = re.compile(
     rf"{_CUR}{_NUM}(?:\s*(?:-|–|—|to)\s*(?:{_CUR})?{_NUM})?"

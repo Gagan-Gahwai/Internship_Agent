@@ -1,7 +1,7 @@
 import logging
 from typing import Any
 
-from state import AgentState
+from internship_agent.state import AgentState
 from internship_agent.tools.jsearch import search_internships
 
 log = logging.getLogger(__name__)

@@ -21,8 +21,10 @@ def main() -> None:
     result = graph.invoke(payload, config)
 
     print("stats:", result.get("stats"))
-    for row in result.get("rows", [])[:3]:
-        print(json.dumps(row, ensure_ascii=False)[:300])
+
+    for row in result.get("rows", []):
+        print("-", row["title"][:50], "|", row["company"][:30], "|", row["work_mode"], "|", row["stipend"])
+    
 
     print("\ncheckpoints (newest first):")
     for snapshot in graph.get_state_history(config):
