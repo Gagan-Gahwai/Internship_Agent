@@ -51,10 +51,17 @@ def ask_paid():
 
 
 def ask_stipend():
-    answer = input("stipend text as written (Enter = none) : ").strip()
-    if answer == "":
-        return None
-    return answer
+    while True:
+        answer = input("stipend text as written, with the number (Enter = none) : ").strip()
+        if answer == "":
+            return None
+        has_digit = False
+        for character in answer:
+            if character.isdigit():
+                has_digit = True
+        if has_digit:
+            return answer
+        print("   a stipend needs a number. Press Enter if there is none")
 
 
 def ask_last_date():

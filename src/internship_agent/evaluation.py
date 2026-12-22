@@ -66,8 +66,9 @@ def label_problems(label):
             problems.append("work_mode must be onsite, remote, hybrid or null")
         elif field == "is_paid" and value not in IS_PAID_VALUES:
             problems.append("is_paid must be true, false or null (no quotes)")
-        elif field == "stipend" and value is not None and not isinstance(value, str):
-            problems.append("stipend must be text in quotes or null")
+        elif field == "stipend" and value is not None:
+            if not isinstance(value, str) or digits_only(value) == "":
+                problems.append("stipend must be text with a number, or null")
         elif field == "last_date" and value is not None:
             try:
                 date.fromisoformat(value)

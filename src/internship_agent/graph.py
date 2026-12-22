@@ -10,6 +10,7 @@ from internship_agent.nodes.screen import screen_node
 from internship_agent.nodes.search import search_node
 from internship_agent.state import AgentState
 from internship_agent.nodes.save import save_node
+from internship_agent.nodes.personalize import personalize_node
 
 
 
@@ -28,6 +29,7 @@ def build_graph():
     builder.add_node("enrich", enrich_node)
     builder.add_node("screen", screen_node)
     builder.add_node("dedupe", dedupe_node)
+    builder.add_node("personalize", personalize_node)
     builder.add_node("save", save_node)
 
 
@@ -37,6 +39,7 @@ def build_graph():
     )
     builder.add_edge("enrich", "screen")
     builder.add_edge("screen", "dedupe")
-    builder.add_edge("dedupe", "save")
+    builder.add_edge("dedupe", "personalize")
+    builder.add_edge("personalize", "save")
     builder.add_edge("save", END)
     return builder.compile(checkpointer=checkpointer)
