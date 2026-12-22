@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     # Cache
     cache_dir: Path = Path(".cache")
     cache_ttl_seconds: int = 6 * 60 * 60  # 6 hours
+    monthly_request_limit: int = 190
 
     # Storage
     data_dir: Path = Path("data")

@@ -6,6 +6,7 @@ from internship_agent.config import get_settings
 from internship_agent.excel_store import FileLockedError
 from internship_agent.graph import build_graph
 from internship_agent.logging_setup import setup_logging
+from internship_agent.usage import BudgetExceededError
 
 
 def main() -> None:
@@ -25,6 +26,9 @@ def main() -> None:
         print(f"\nERROR: {exc}")
         print("Your search is saved in a checkpoint. Close Excel, then resume without searching again:")
         print(f'  python scripts/run_graph.py "{designation}" {thread_id}')
+        sys.exit(1)
+    except BudgetExceededError as exc:
+        print("\nERROR:", exc)
         sys.exit(1)
 
     print("stats:", result.get("stats"))
