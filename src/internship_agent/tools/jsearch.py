@@ -1,5 +1,7 @@
 import logging
 from typing import Any
+from datetime import date
+from internship_agent.usage import BudgetExceededError, add_request, check_budget, usage_path
 
 import httpx
 from tenacity import (
@@ -41,6 +43,8 @@ def _fetch(params: dict[str, Any]) -> dict[str, Any]:
         "x-rapidapi-key": api_key,
         "x-rapidapi-host": "jsearch.p.rapidapi.com",
     }
+    check_budget(usage_path(), date.today(), settings.monthly_request_limit)
+
     response = httpx.get(
         URL,
         headers=headers,
@@ -48,6 +52,8 @@ def _fetch(params: dict[str, Any]) -> dict[str, Any]:
         timeout=settings.request_timeout_seconds,
     )
     response.raise_for_status()
+    used = add_request(usage_path(), date.today())
+    log.info("API requests used this month: %d of %d", used, settings.monthly_request_limit)
     return response.json()
 
 def _extract_jobs(payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -90,7 +96,7 @@ def search_internships(designation, location="India", max_pages=None):
 
         try:
             payload = cached_call(key, lambda: _fetch(params))
-        except httpx.HTTPError:
+        except (httpx.HTTPError, BudgetExceededError):
             if page_number == 1:
                 raise
             log.warning("page %d failed, keeping the jobs we already have", page_number)

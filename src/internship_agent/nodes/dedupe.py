@@ -14,7 +14,7 @@ def _words(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
 
 
-def _company_key(company: str | None) -> str:
+def company_key(company: str | None) -> str:
     return " ".join(w for w in _words(company or "") if w not in COMPANY_NOISE)
 
 
@@ -34,7 +34,7 @@ def _score(row: dict[str, Any]) -> tuple[int, str]:
 def dedupe_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     best: dict[tuple[str, str], dict[str, Any]] = {}
     for row in rows:
-        key = (_company_key(row.get("company")), _title_key(row.get("title")))
+        key = (company_key(row.get("company")), _title_key(row.get("title")))
         if key not in best or _score(row) > _score(best[key]):
             best[key] = row
     return list(best.values())
