@@ -1,4 +1,4 @@
-import json
+import argparse
 import sys
 from datetime import datetime
 
@@ -9,23 +9,41 @@ from internship_agent.logging_setup import setup_logging
 from internship_agent.usage import BudgetExceededError
 
 
-def main() -> None:
+def main():
     setup_logging(get_settings().log_level)
-    designation = sys.argv[1] if len(sys.argv) > 1 else "Data Science"
-    resume = len(sys.argv) > 2
-    thread_id = sys.argv[2] if resume else datetime.now().strftime("run-%Y%m%d-%H%M%S")
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("designation", nargs="?", default="Data Science")
+    parser.add_argument("--type", dest="job_type", choices=["internship", "job", "all"], default="internship")
+    parser.add_argument("--days", type=int, default=None)
+    parser.add_argument("--resume", default=None)
+    args = parser.parse_args()
+
+    days = args.days
+    if days is None:
+        if args.job_type == "internship":
+            days = 30
+        else:
+            days = 7
+
+    resume = args.resume is not None
+    if resume:
+        thread_id = args.resume
+        payload = None
+    else:
+        thread_id = datetime.now().strftime("run-%Y%m%d-%H%M%S")
+        payload = {"designation": args.designation, "job_type": args.job_type, "days": days}
 
     graph = build_graph()
     config = {"configurable": {"thread_id": thread_id}}
     print("thread_id:", thread_id)
 
-    payload = None if resume else {"designation": designation}
     try:
         result = graph.invoke(payload, config)
     except FileLockedError as exc:
-        print(f"\nERROR: {exc}")
+        print("\nERROR:", exc)
         print("Your search is saved in a checkpoint. Close Excel, then resume without searching again:")
-        print(f'  python scripts/run_graph.py "{designation}" {thread_id}')
+        print('  python scripts/run_graph.py "' + args.designation + '" --resume ' + thread_id)
         sys.exit(1)
     except BudgetExceededError as exc:
         print("\nERROR:", exc)
@@ -34,7 +52,7 @@ def main() -> None:
     print("stats:", result.get("stats"))
     print("saved to:", result.get("output_path"))
     for row in result.get("rows", []):
-        print("-", row["title"][:50], "|", row["company"][:30], "|", row["work_mode"], "|", row["stipend"])
+        print("-", row["title"][:50], "|", row["company"][:30], "|", row["job_type"], "|", row["stipend"])
 
     print("\ncheckpoints (newest first):")
     for snapshot in graph.get_state_history(config):

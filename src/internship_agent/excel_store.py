@@ -26,11 +26,16 @@ COLUMNS = [
     ("Source", "source"),
     ("Link", "url"),
     ("First Seen", "first_seen"),
+    ("Stipend / Salary", "stipend"),
+    ("Searched Role", "designation"),
+    ("Type", "job_type"),
 ]
+
 KEYS = [key for _, key in COLUMNS]
 URL_INDEX = KEYS.index("url")
 FIRST_SEEN_INDEX = KEYS.index("first_seen")
 POSTED_INDEX = KEYS.index("posted_date")
+TYPE_INDEX = KEYS.index("job_type")
 WIDTHS = {"Title": 45, "Company": 30, "Location": 28, "Stipend": 22, "Last Date to Apply": 20, "Link": 40}
 
 
@@ -56,6 +61,8 @@ def _load(path: Path) -> dict[str, list[Any]]:
     existing: dict[str, list[Any]] = {}
     for values in worksheet.iter_rows(min_row=2, values_only=True):
         cells = (list(values) + [None] * len(COLUMNS))[: len(COLUMNS)]
+        if cells[TYPE_INDEX] is None:
+            cells[TYPE_INDEX] = "Internship"
         if cells[URL_INDEX]:
             existing[str(cells[URL_INDEX])] = cells
     return existing
