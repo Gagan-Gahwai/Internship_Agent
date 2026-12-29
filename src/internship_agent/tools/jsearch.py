@@ -71,21 +71,40 @@ def get_next_cursor(payload):
         return data.get("cursor")
     return None
 
+def days_to_filter(days):
+    if days <= 1:
+        return "today"
+    if days <= 3:
+        return "3days"
+    if days <= 7:
+        return "week"
+    return "month"
 
-def search_internships(designation, location="India", max_pages=None):
+
+def search_postings(designation, location="India", job_type="internship", days=30, max_pages=None):
     if max_pages is None:
         max_pages = get_settings().max_pages
+
+    if job_type == "internship":
+        query = designation + " internship in " + location
+        employment_types = "INTERN"
+    elif job_type == "job":
+        query = designation + " job in " + location
+        employment_types = "FULLTIME,PARTTIME,CONTRACTOR"
+    else:
+        query = designation + " in " + location
+        employment_types = "FULLTIME,PARTTIME,CONTRACTOR,INTERN"
 
     all_jobs = []
     cursor = None
 
     for page_number in range(1, max_pages + 1):
         params = {
-            "query": designation + " internship in " + location,
+            "query": query,
             "num_pages": 1,
             "country": "in",
-            "date_posted": "month",
-            "employment_types": "INTERN",
+            "date_posted": days_to_filter(days),
+            "employment_types": employment_types,
         }
         if cursor is None:
             params["page"] = 1
@@ -111,3 +130,7 @@ def search_internships(designation, location="India", max_pages=None):
             break
 
     return all_jobs
+
+
+def search_internships(designation, location="India", max_pages=None):
+    return search_postings(designation, location, "internship", 30, max_pages)

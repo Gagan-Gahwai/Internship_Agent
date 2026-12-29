@@ -8,3 +8,5 @@ class AgentState(TypedDict, total=False):
     rows: list[dict[str, Any]]      # filled by the enrich node
     stats: dict[str, int]           # small numbers for logs and tests
     output_path: str                # filled by the save node
+    job_type: str
+    days: int

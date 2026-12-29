@@ -19,6 +19,7 @@ class Internship(BaseModel):
     last_date: date | None = None
     url: HttpUrl
     source: str
+    job_type: str | None = None
 
 
 class Extraction(BaseModel):

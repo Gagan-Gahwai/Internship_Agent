@@ -1,3 +1,4 @@
+import re
 import logging
 from datetime import date, datetime
 from typing import Any
@@ -5,6 +6,24 @@ from typing import Any
 from pydantic import ValidationError
 
 from internship_agent.schemas import Internship, WorkMode
+
+JOB_TYPES = {
+    "INTERN": "Internship",
+    "FULLTIME": "Full-time",
+    "PARTTIME": "Part-time",
+    "CONTRACTOR": "Contract",
+}
+INTERN_WORD = re.compile(r"\bintern(?:s|ship|ships)?\b", re.I)
+
+
+def _job_type(raw):
+    title = raw.get("job_title") or ""
+    if INTERN_WORD.search(title):
+        return "Internship"
+    for name in raw.get("job_employment_types") or []:
+        if name in JOB_TYPES:
+            return JOB_TYPES[name]
+    return None
 
 log = logging.getLogger(__name__)
 
@@ -46,6 +65,7 @@ def normalize(raw: dict[str, Any]) -> Internship | None:
             posted_date=_posted_date(raw),
             url=raw.get("job_apply_link"),
             source=raw.get("job_publisher") or "unknown",
+            job_type=_job_type(raw),
         )
     except ValidationError as exc:
         field = exc.errors()[0]["loc"]
